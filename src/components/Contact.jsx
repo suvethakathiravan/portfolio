@@ -18,7 +18,12 @@ export default function Contact() {
       await emailjs.send(
         EMAILJS.serviceId,
         EMAILJS.templateId,
-        { from_name: form.name, from_email: form.email, message: form.project },
+        {
+          name: form.name,
+          from_name: form.name,
+          from_email: form.email,
+          message: `${form.project}\n\nFrom ${form.name}, ${form.email}`,
+        },
         { publicKey: EMAILJS.publicKey }
       );
       setForm(EMPTY);
@@ -27,6 +32,10 @@ export default function Contact() {
       setStatus("error");
     }
   };
+
+  // If sending is blocked (ad blockers do this), the same message can still go
+  // out through the visitor's own email app.
+  const fallback = `mailto:${PERSON.email}?subject=${encodeURIComponent(`Message from ${form.name}`)}&body=${encodeURIComponent(form.project)}`;
 
   return (
     <footer id="contact" className="contact">
@@ -57,7 +66,8 @@ export default function Contact() {
             </label>
             {status === "error" && (
               <p className="wide error" role="alert">
-                That didn't send. Please try again, or email me directly.
+                That didn't send. An ad blocker or a weak connection may have stopped it. Try again, or{" "}
+                <a href={fallback}>send it from your email app</a>.
               </p>
             )}
             <button type="submit" className="big-button wide" disabled={status === "sending"}>
