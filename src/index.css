@@ -224,13 +224,25 @@ dialog::backdrop { background: #170b05d9; }
 .service-card li { padding-left: 1.1em; text-indent: -1.1em; }
 .service-card li::before { content: "✦ "; color: #ff9d1c; }
 
-.process { position: relative; padding: 16vh 0 14vh; background: #9c0040; text-align: center; }
-.curtain { position: absolute; inset: 0 0 auto; height: 75vh; background: repeating-linear-gradient(90deg, #0000 0 2%, #3a0018bb 3.4%, #d0105a66 5.2%, #0000 7%), repeating-linear-gradient(90deg, #0000 0 5%, #30001599 8%, #0000 11%), #a80546; mask: linear-gradient(#000 45%, #0000); }
-.neon { position: relative; font: 400 clamp(4rem, 13vw, 12rem)/1.05 "Yellowtail", cursive; color: #8d2a00; -webkit-text-stroke: 0.022em #ffe23a; text-shadow: 0 0 0.12em #ff9d00, 0 0 0.3em #ff5a00; margin-bottom: 10vh; }
+/* Curtains: Services stays pinned while the drapes close over it. */
+.act { position: relative; }
+.act .services { position: sticky; top: var(--pin, 0px); }
+.curtains { position: relative; z-index: 2; height: 330vh; margin-top: -100vh; margin-top: -100svh; pointer-events: none; }
+.curtains .pin { background: none; }
+.curtains canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.curtains canvas.still { opacity: var(--shut, 0); background: linear-gradient(#0000 60%, #9c0040), repeating-linear-gradient(90deg, #22000a 0, #c4052c 2.6%, #22000a 5%); }
+.neon { position: absolute; left: 50%; top: 47%; translate: -50% -50%; width: min(74vw, 120vh); overflow: visible; }
+.neon text { font: 400 250px "Yellowtail", cursive; text-anchor: middle; fill: none; stroke-linejoin: round; stroke-dasharray: 1100; stroke-dashoffset: calc(1100 * (1 - var(--write))); opacity: min(1, calc(var(--write) * 20)); }
+.tube-glow { stroke: #ff7a00; stroke-width: 11; filter: drop-shadow(0 0 14px #ff5a00); }
+.tube-core { stroke: #ffe23a; stroke-width: 4.5; }
+
+.process { position: relative; padding: 8vh 0 14vh; background: #9c0040; text-align: center; }
 .process ol { position: relative; }
 .process li { padding: 2.2rem 1.5rem; border-top: 2px solid #ff9cc4; display: grid; justify-items: center; gap: 0.7rem; }
 .process li:last-child { border-bottom: 2px solid #ff9cc4; }
-.process li:hover { background: radial-gradient(ellipse 40% 90%, #ff3d9c99, #0000); }
+.process li > * { opacity: 0.5; transition: opacity 0.35s; }
+.process li.lit > * { opacity: 1; }
+.process li.lit { background: radial-gradient(ellipse 40% 90%, #ff3d9c99, #0000); }
 .process h3 { font: italic 800 clamp(1.7rem, 3vw, 2.6rem)/1.1 var(--serif); }
 .process p { max-width: 32rem; font-size: 1.0625rem; }
 .number { display: flex; align-items: center; gap: 0.5rem; padding: 0.1rem 0.6rem 0.25rem; border-radius: 50%; border: 2px solid var(--cream); background: #f0561a; }
@@ -313,6 +325,7 @@ dialog::backdrop { background: #170b05d9; }
   .services { --u: 0.4vw; padding-inline: 2rem; }
   .service-card ul, .order form { grid-template-columns: 1fr; }
   .process li { padding-inline: 2.4rem; }
+  .neon { width: 88vw; }
   .journey .tv { width: min(76vw, 44vh); }
   .caption { margin-top: 1rem; width: 82vw; }
   .contact { --u: 0.38vw; }

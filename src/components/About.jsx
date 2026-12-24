@@ -1,6 +1,7 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { BIO, JOURNEY, PERSON, PROCESS, SERVICES, TOOLS } from "../content";
 import { reducedMotion, useScrollProgress } from "../lib/scroll";
+import Curtains from "./Curtains";
 import PixelText from "./PixelText";
 import Portrait from "./Portrait";
 import Star from "./Star";
@@ -70,8 +71,24 @@ function Ticker() {
 function Services() {
   const [index, setIndex] = useState(0);
   const active = SERVICES[index];
+  const ref = useRef(null);
+
+  // Pin by the bottom edge, so a list taller than the screen is seen in full
+  // before the curtains close over it.
+  useEffect(() => {
+    const el = ref.current;
+    const fit = () => el.style.setProperty("--pin", `${Math.min(0, window.innerHeight - el.offsetHeight)}px`);
+    const watcher = new ResizeObserver(fit);
+    watcher.observe(el);
+    window.addEventListener("resize", fit);
+    return () => {
+      watcher.disconnect();
+      window.removeEventListener("resize", fit);
+    };
+  }, []);
+
   return (
-    <div className="services" id="services">
+    <div className="services" ref={ref}>
       <div className="sunburst" aria-hidden="true" />
       <h2 className="badge teal">Services</h2>
       <div className="service-words">
@@ -103,20 +120,26 @@ function Services() {
 }
 
 function Process() {
+  const ref = useRef(null);
+  const [step, setStep] = useState(0);
+  useScrollProgress(
+    ref,
+    (progress) => setStep(Math.min(PROCESS.length - 1, Math.floor(progress * PROCESS.length))),
+    "top 55%",
+    "bottom 55%"
+  );
   return (
     <div className="process">
-      <div className="curtain" aria-hidden="true" />
-      <h2 className="neon">How I Work</h2>
-      <ol>
-        {PROCESS.map((step, i) => (
-          <li key={step.title}>
-            <h3>{step.title}</h3>
+      <ol ref={ref}>
+        {PROCESS.map(({ title, text }, i) => (
+          <li key={title} className={i === step ? "lit" : ""}>
+            <h3>{title}</h3>
             <span className="number" aria-hidden="true">
               <Star />
               <b>0{i + 1}</b>
               <Star />
             </span>
-            <p>{step.text}</p>
+            <p>{text}</p>
           </li>
         ))}
       </ol>
@@ -169,7 +192,10 @@ export default function About() {
       <Intro />
       <Bio />
       <Ticker />
-      <Services />
+      <div id="services" className="act">
+        <Services />
+        <Curtains lines={["How I", "Work"]} />
+      </div>
       <Process />
       <Journey />
     </section>
